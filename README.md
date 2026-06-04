@@ -1,79 +1,169 @@
-# DevOps Learning Platform with React, Flask, and PostgreSQL
+# Cloud-Native Quiz Application
 
-This project demonstrates a 3-tier application architecture using React for the frontend, Flask for the backend, and PostgreSQL as the database.
+Cloud-Native Quiz Application is a containerized three-tier web app with a React frontend, Flask backend, and PostgreSQL database. It is useful as a compact full-stack project for showing API design, database-backed state, Docker Compose orchestration, and local service wiring.
 
-## Project Overview
+## Problem Solved
 
-- **Frontend**: Built with [React](https://reactjs.org/), a JavaScript library for building user interfaces.
-- **Backend**: Powered by [Flask](https://flask.palletsprojects.com/), a lightweight WSGI web application framework.
-- **Database**: Uses [PostgreSQL](https://www.postgresql.org/), a powerful, open-source object-relational database system.
+The project demonstrates how to split a web application into independently containerized services:
 
-## Prerequisites
+- A browser UI for quiz interaction.
+- A Flask API for backend logic.
+- A PostgreSQL database for persistence.
+- Docker Compose for local orchestration.
 
-Ensure the following tools are installed on your system before proceeding:
+## Key Features
 
-- [Docker](https://www.docker.com/) and [Docker Compose](https://docs.docker.com/compose/)
-- Basic understanding of containerized applications
+- React frontend created with `react-scripts`.
+- Flask backend with SQLAlchemy, Flask-Migrate, and Flask-CORS.
+- PostgreSQL database service.
+- Docker Compose setup for frontend, backend, and database.
+- Environment-driven API URL and database URL configuration.
+- Database migration and seed commands documented for first-time setup.
 
----
+## Tech Stack
 
-## Getting Started
+| Area | Technology |
+|---|---|
+| Frontend | React 18, React Router, react-scripts, Tailwind CSS dependency |
+| Backend | Flask, Flask-CORS, Flask-SQLAlchemy, Flask-Migrate |
+| Database | PostgreSQL |
+| Deployment/dev environment | Docker, Docker Compose |
+| Python runtime | gunicorn dependency for server execution |
 
-### 1. Build and Start the Containers
+## Architecture
 
-Run the following command to build and start the application containers:
+```text
+Browser
+   |
+   v
+React frontend container
+   |
+   | REACT_APP_API_URL=http://localhost:8000/api
+   v
+Flask backend container
+   |
+   | DATABASE_URL=postgresql://postgres:postgres@db:5432/devops_learning
+   v
+PostgreSQL container
+```
+
+## Project Structure
+
+```text
+Cloud-Native-Quiz-Application/
+|-- frontend/              # React app and package.json
+|-- backend/               # Flask app, requirements, migrations/scripts
+|-- docker-compose.yml     # db, backend, frontend services
+|-- route53-policy.json    # AWS DNS policy reference
+`-- README.md
+```
+
+## Environment Variables
+
+The Docker Compose file defines local development defaults. Replace them for any shared or hosted environment.
+
+Backend:
+
+```env
+FLASK_APP=run.py
+FLASK_DEBUG=1
+DATABASE_URL=postgresql://postgres:postgres@db:5432/devops_learning
+SECRET_KEY=<replace-with-local-secret>
+```
+
+Frontend:
+
+```env
+REACT_APP_API_URL=http://localhost:8000/api
+```
+
+Do not commit real secrets.
+
+## Run Locally
+
+Prerequisites:
+
+- Docker and Docker Compose
+
+Build and start all services:
 
 ```bash
 docker-compose up --build
 ```
 
-This will build the Docker images and start the containers for the frontend, backend, and database.
-
----
-
-### 2. Initialize the Database (First-Time Setup Only)
-
-In a new terminal, initialize the database by running the following commands:
+Initialize the database in a second terminal:
 
 ```bash
 docker-compose exec backend flask db upgrade
-```
-
-This applies the database migrations.
-
-Next, seed the database with initial data:
-
-```bash
 docker-compose exec backend python seed_data.py
 ```
 
----
+Open the app:
 
-### 3. Stop the Application
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8000
+- Database: localhost:5432
 
-To stop the application and remove the containers, run:
+Stop services:
 
 ```bash
 docker-compose down
 ```
 
----
+## Local Development Without Docker
 
-### 4. Restart the Application
-
-To restart the application, first stop it (if running) and then start it again:
+Frontend:
 
 ```bash
-docker-compose down
-docker-compose up --build
+cd frontend
+npm install
+npm start
 ```
 
----
+Backend:
 
-## Additional Resources
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+flask db upgrade
+python seed_data.py
+flask run --host=0.0.0.0 --port=8000
+```
 
-- **AWS Route 53 Policy**: Refer to the `route53-policy.json` file for DNS configuration details.
+Use a local PostgreSQL database or update `DATABASE_URL` accordingly.
 
----
+## Testing
 
-Feel free to explore and modify the project to suit your learning needs. Happy coding!
+Frontend package scripts include the default React test command:
+
+```bash
+cd frontend
+npm test
+```
+
+No backend test suite was identified from the inspected files. Add Flask route/model tests before treating the app as production-ready.
+
+## Deployment Notes
+
+The repository includes local Docker Compose configuration. `route53-policy.json` suggests AWS DNS work may be part of deployment exploration, but this README does not claim a live deployment.
+
+## Technical Decisions
+
+- Use Docker Compose to keep frontend, backend, and database startup reproducible.
+- Keep the database as a separate service to mirror a common production topology.
+- Use Flask-Migrate so schema changes can be managed explicitly.
+- Use a frontend API URL environment variable so the UI can target different backend hosts.
+
+## Future Improvements
+
+- Add backend API documentation and route examples.
+- Add backend unit/integration tests.
+- Add CI for frontend build and backend tests.
+- Add screenshots or a short demo once the UI flow is polished.
+- Add deployment documentation if the app is hosted.
+
+## License
+
+Add a license file if this project is intended for reuse.
